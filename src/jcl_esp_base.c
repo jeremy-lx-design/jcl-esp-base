@@ -1,4 +1,5 @@
 #include "jcl_esp_base.h"
+#include "jcl_status.h"
 
 #include <stdio.h>
 
@@ -6,6 +7,8 @@
 #include "esp_system.h"
 #include "esp_timer.h"
 #include "jcl_no_heap.h"
+
+volatile uint32_t g_jcl_status;
 
 static char s_id[13];
 static esp_timer_handle_t s_reboot_timer;
@@ -31,6 +34,7 @@ const char *jcl_device_id(void)
 
 void jcl_reboot_later(int ms)
 {
+    jcl_status_set(JCL_ST_REBOOT_PEND);
     esp_timer_stop(s_reboot_timer);
     esp_timer_start_once(s_reboot_timer, (uint64_t)ms * 1000);
 }
