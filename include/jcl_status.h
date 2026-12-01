@@ -18,14 +18,14 @@ extern "C" {
 #endif
 
 /* ---- byte 0: broadcast ---------------------------------------------- */
-#define JCL_ST_ADOPTED     (1u << 0)  /* in a system                       */
-#define JCL_ST_WIFI        (1u << 1)  /* IP up                             */
-#define JCL_ST_SERVER      (1u << 2)  /* MQTT connected                    */
-#define JCL_ST_TIME        (1u << 3)  /* clock set by SNTP                 */
-#define JCL_ST_BLE_LINK    (1u << 4)  /* a BLE config client is connected  */
-#define JCL_ST_AUTHED      (1u << 5)  /* ... and authenticated             */
-#define JCL_ST_OTA_ACTIVE  (1u << 6)  /* update downloading / verifying    */
-#define JCL_ST_OTA_UNCONF  (1u << 7)  /* new image, rollback armed         */
+#define JCL_ST_ADOPTED     (1u << 0) /* in a system                       */
+#define JCL_ST_WIFI        (1u << 1) /* IP up                             */
+#define JCL_ST_SERVER      (1u << 2) /* MQTT connected                    */
+#define JCL_ST_TIME        (1u << 3) /* clock set by SNTP                 */
+#define JCL_ST_BLE_LINK    (1u << 4) /* a BLE config client is connected  */
+#define JCL_ST_AUTHED      (1u << 5) /* ... and authenticated             */
+#define JCL_ST_OTA_ACTIVE  (1u << 6) /* update downloading / verifying    */
+#define JCL_ST_OTA_UNCONF  (1u << 7) /* new image, rollback armed         */
 
 /* ---- byte 1 -------------------------------------------------------- */
 #define JCL_ST_NET_TRIAL   (1u << 8)  /* new network settings on trial     */
@@ -37,19 +37,20 @@ extern "C" {
 /* ---- bits 16..31: application -------------------------------------- */
 #define JCL_ST_APP(n)      (1u << (16 + (n)))
 
-#define JCL_ST_BEACON_MASK 0xffu      /* what goes in the beacon           */
+#define JCL_ST_BEACON_MASK 0xffu /* what goes in the beacon           */
 
 extern volatile uint32_t g_jcl_status;
 
+/* clang-format off */
 static inline uint32_t jcl_status(void)                   { return __atomic_load_n(&g_jcl_status, __ATOMIC_RELAXED); }
 static inline bool     jcl_status_has(uint32_t bits)      { return (jcl_status() & bits) == bits; }
 static inline void     jcl_status_set(uint32_t bits)      { __atomic_fetch_or(&g_jcl_status, bits, __ATOMIC_RELAXED); }
 static inline void     jcl_status_clear(uint32_t bits)    { __atomic_fetch_and(&g_jcl_status, ~bits, __ATOMIC_RELAXED); }
-static inline void     jcl_status_put(uint32_t bits, bool on)
-{
+static inline void     jcl_status_put(uint32_t bits, bool on) {
     if (on) jcl_status_set(bits);
     else    jcl_status_clear(bits);
 }
+/* clang-format on */
 
 #ifdef __cplusplus
 }
